@@ -1,0 +1,581 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Documentation",
+  description:
+    "Getting started, policy reference, CLI reference, and architecture guide for Kvlar.",
+};
+
+function SideNav() {
+  const sections = [
+    { id: "getting-started", label: "Getting Started" },
+    { id: "policy-reference", label: "Policy Reference" },
+    { id: "server-policies", label: "Server Policies" },
+    { id: "cli-reference", label: "CLI Reference" },
+    { id: "architecture", label: "Architecture" },
+    { id: "mcp-compatibility", label: "MCP Compatibility" },
+  ];
+
+  return (
+    <nav className="hidden lg:block lg:w-56 lg:shrink-0">
+      <div className="sticky top-24 space-y-1">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
+          On this page
+        </p>
+        {sections.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            className="block py-1 text-sm text-text-muted transition-colors hover:text-text"
+          >
+            {s.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+export default function DocsPage() {
+  return (
+    <div className="mx-auto flex max-w-6xl gap-12 px-6 py-16">
+      <SideNav />
+      <article className="prose min-w-0 max-w-3xl flex-1">
+        <h1>Documentation</h1>
+
+        {/* Getting Started */}
+        <section id="getting-started">
+          <h2>Getting Started</h2>
+          <p>
+            Kvlar is an open-source policy engine and runtime security layer for
+            AI agents. It sits between your agent and its tools, evaluating every
+            action against YAML-based security policies before execution.
+          </p>
+
+          <h3>Install</h3>
+          <pre>
+            <code>{`# Install from crates.io
+cargo install kvlar-cli
+
+# Or build from source
+git clone https://github.com/kvlar-io/kvlar && cd kvlar
+cargo build --release
+# Binary at: target/release/kvlar`}</code>
+          </pre>
+
+          <h3>Initialize a policy</h3>
+          <pre>
+            <code>{`# Create ~/.kvlar/policy.yaml from a starter template
+kvlar init                          # default template (9 rules)
+kvlar init --template strict        # strict — deny-heavy
+kvlar init --template permissive    # permissive — allow-heavy
+kvlar init --template filesystem    # @modelcontextprotocol/server-filesystem
+kvlar init --template postgres      # @modelcontextprotocol/server-postgres
+kvlar init --template github        # @modelcontextprotocol/server-github
+kvlar init --template slack         # @modelcontextprotocol/server-slack
+kvlar init --template shell         # Shell/exec MCP servers`}</code>
+          </pre>
+
+          <h3>Wrap your MCP servers</h3>
+          <pre>
+            <code>{`# Inject Kvlar into your MCP client config
+kvlar wrap                       # auto-detect Claude Desktop or Cursor
+kvlar wrap --dry-run             # preview changes
+kvlar wrap --client cursor       # target Cursor
+kvlar wrap --config ./mcp.json   # use a custom config file`}</code>
+          </pre>
+          <p>
+            Restart your MCP client after wrapping. Every tool call now flows
+            through Kvlar&apos;s policy engine.
+          </p>
+
+          <h3>Test your policy</h3>
+          <pre>
+            <code>{`# policy.test.yaml
+policy: "../policy.yaml"
+tests:
+  - id: deny-bash
+    action:
+      resource: bash
+    expect: deny
+    rule: deny-shell
+
+  - id: allow-read
+    action:
+      resource: read_file
+    expect: allow`}</code>
+          </pre>
+          <pre>
+            <code>{`kvlar test -f policy.test.yaml           # human output
+kvlar test -f policy.test.yaml --verbose  # show passing tests
+kvlar test -f policy.test.yaml --json     # JSON for CI`}</code>
+          </pre>
+
+          <h3>Unwrap (remove Kvlar)</h3>
+          <pre>
+            <code>{`kvlar unwrap  # restore original MCP server commands`}</code>
+          </pre>
+        </section>
+
+        <hr />
+
+        {/* Policy Reference */}
+        <section id="policy-reference">
+          <h2>Policy Reference</h2>
+
+          <h3>Policy structure</h3>
+          <p>A Kvlar policy is a YAML file with the following structure:</p>
+          <pre>
+            <code>{`name: my-policy
+description: Security policy for my agent
+version: "1.0"
+
+rules:
+  - id: rule-name
+    description: Human-readable description
+    match_on:
+      action_types: ["tool_call"]
+      resources: ["resource_name"]
+      agent_ids: ["agent-*"]
+    effect:
+      type: allow | deny | require_approval
+      reason: "Why this rule exists"`}</code>
+          </pre>
+
+          <h3>Rule matching</h3>
+          <p>
+            Rules are evaluated in order. The first matching rule determines the
+            decision. If no rule matches, the action is <strong>denied</strong>{" "}
+            (fail-closed).
+          </p>
+
+          <h4>Match fields</h4>
+          <ul>
+            <li>
+              <code>resources</code> — Tool or resource names to match (e.g.,{" "}
+              <code>&quot;read_file&quot;</code>,{" "}
+              <code>&quot;delete_*&quot;</code>)
+            </li>
+            <li>
+              <code>action_types</code> — Action type filter (e.g.,{" "}
+              <code>&quot;tool_call&quot;</code>)
+            </li>
+            <li>
+              <code>agent_ids</code> — Agent identity filter with glob support
+            </li>
+          </ul>
+
+          <h4>Glob patterns</h4>
+          <p>
+            Match fields support glob/wildcard patterns:
+          </p>
+          <ul>
+            <li>
+              <code>*</code> — matches any characters (e.g.,{" "}
+              <code>read_*</code> matches <code>read_file</code>,{" "}
+              <code>read_text_file</code>)
+            </li>
+            <li>
+              <code>?</code> — matches a single character
+            </li>
+            <li>
+              <code>[abc]</code> — matches any character in the set
+            </li>
+            <li>
+              <code>[!abc]</code> — matches any character NOT in the set
+            </li>
+          </ul>
+
+          <h4>Parameter matching</h4>
+          <p>
+            Match on tool arguments using regex patterns or conditional
+            expressions:
+          </p>
+          <pre>
+            <code>{`# Regex pattern matching on parameters
+match_on:
+  resources: ["query"]
+  parameters:
+    sql: "(?i)\\\\bDROP\\\\b"    # matches SQL containing DROP
+
+# Conditional expressions for advanced matching
+match_on:
+  resources: ["query"]
+  conditions:
+    - field: sql
+      operator: contains
+      value: "DROP"
+
+# Available operators:
+# equals, not_equals, contains, starts_with, ends_with,
+# greater_than, less_than, exists, not_exists, one_of`}</code>
+          </pre>
+
+          <h3>Effects</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Effect</th>
+                <th>Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>allow</code>
+                </td>
+                <td>Action is forwarded to the MCP server</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>deny</code>
+                </td>
+                <td>
+                  Action is blocked — error returned to agent with rule ID and
+                  reason
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <code>require_approval</code>
+                </td>
+                <td>Action is blocked pending human approval</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Example: Filesystem policy</h3>
+          <pre>
+            <code>{`name: filesystem-demo
+version: "1.0"
+
+rules:
+  - id: deny-delete
+    match_on:
+      resources: ["delete_directory"]
+    effect:
+      type: deny
+      reason: "Directory deletion is blocked"
+
+  - id: approve-write
+    match_on:
+      resources: ["write_file"]
+    effect:
+      type: require_approval
+      reason: "File writes require human approval"
+
+  - id: allow-reads
+    match_on:
+      resources: ["read_*"]
+    effect:
+      type: allow`}</code>
+          </pre>
+
+          <h3 id="server-policies">Server-specific policies</h3>
+          <p>
+            Kvlar ships curated policies for popular MCP servers. Each policy
+            is designed around the actual tools exposed by that server.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Template</th>
+                <th>Server</th>
+                <th>Deny</th>
+                <th>Approve</th>
+                <th>Allow</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>postgres</code></td>
+                <td>server-postgres</td>
+                <td>DROP, TRUNCATE, ALTER, GRANT, REVOKE</td>
+                <td>DELETE, UPDATE, INSERT, CREATE</td>
+                <td>SELECT, read queries</td>
+              </tr>
+              <tr>
+                <td><code>github</code></td>
+                <td>server-github</td>
+                <td>create_repository, fork_repository</td>
+                <td>push_files, merge_pull_request</td>
+                <td>get_*, list_*, search_*</td>
+              </tr>
+              <tr>
+                <td><code>slack</code></td>
+                <td>server-slack</td>
+                <td>&mdash;</td>
+                <td>post_message, reply_to_thread</td>
+                <td>All read operations</td>
+              </tr>
+              <tr>
+                <td><code>shell</code></td>
+                <td>Shell/exec servers</td>
+                <td>rm -rf, sudo, curl|bash</td>
+                <td>mv, cp, pip/npm install</td>
+                <td>ls, cat, grep, echo</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Policy composition</h3>
+          <p>
+            Use the <code>extends</code> directive to compose policies. Your rules
+            take priority (first-match wins), and base policy rules are appended
+            after yours.
+          </p>
+          <pre>
+            <code>{`name: my-custom-policy
+version: "1.0"
+extends:
+  - postgres        # built-in template
+  - ./extra.yaml    # file path
+
+rules:
+  # Your overrides go here — evaluated first
+  - id: allow-inserts
+    match_on:
+      resources: ["query"]
+      parameters:
+        sql: "(?i)\\\\bINSERT\\\\b"
+    effect:
+      type: allow  # override postgres template's require_approval`}</code>
+          </pre>
+          <p>
+            Available built-in names: <code>default</code>, <code>strict</code>,{" "}
+            <code>permissive</code>, <code>filesystem</code>,{" "}
+            <code>postgres</code>, <code>github</code>, <code>slack</code>,{" "}
+            <code>shell</code>.
+          </p>
+        </section>
+
+        <hr />
+
+        {/* CLI Reference */}
+        <section id="cli-reference">
+          <h2>CLI Reference</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>kvlar init</code>
+                </td>
+                <td>
+                  Create a starter policy file (<code>~/.kvlar/policy.yaml</code>)
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar wrap</code>
+                </td>
+                <td>Inject Kvlar proxy into MCP client config</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar unwrap</code>
+                </td>
+                <td>Remove Kvlar wrapping, restore original commands</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar test</code>
+                </td>
+                <td>Run policy test suites</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar validate</code>
+                </td>
+                <td>Validate a policy YAML file</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar evaluate</code>
+                </td>
+                <td>Evaluate a single action against a policy</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar inspect</code>
+                </td>
+                <td>Show policy summary (rules, effects)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar schema</code>
+                </td>
+                <td>Export JSON Schema for policy validation</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar proxy</code>
+                </td>
+                <td>Start the MCP security proxy (stdio or TCP)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>kvlar init</h3>
+          <pre>
+            <code>{`kvlar init [--template <name>] [--dir <path>]
+
+Templates: default, strict, permissive, filesystem,
+           postgres, github, slack, shell
+Output: ~/.kvlar/policy.yaml (or --dir)`}</code>
+          </pre>
+
+          <h3>kvlar wrap</h3>
+          <pre>
+            <code>{`kvlar wrap [--client <name>] [--config <path>] [--dry-run]
+
+Clients: claude-desktop (default), cursor
+Options:
+  --dry-run    Preview changes without writing
+  --client     Target a specific MCP client
+  --config     Path to MCP client config file
+  --policy     Policy file (default: ~/.kvlar/policy.yaml)
+  --only       Wrap only specific servers
+  --skip       Skip specific servers`}</code>
+          </pre>
+
+          <h3>kvlar test</h3>
+          <pre>
+            <code>{`kvlar test -f <test-file> [--policy <file>] [--json] [--verbose]
+
+Options:
+  -f, --file     Test suite YAML file (required)
+  --policy       Override policy file path
+  --json         JSON output for CI
+  --verbose      Show passing tests`}</code>
+          </pre>
+
+          <h3>kvlar proxy</h3>
+          <pre>
+            <code>{`kvlar proxy [--policy <file>] [--stdio] [--port <n>] -- <upstream-command> [args...]
+
+Options:
+  --policy    Policy file (default: ~/.kvlar/policy.yaml)
+  --stdio     Stdio transport mode (for MCP clients)
+  --port      TCP port (default: 3000)
+  --          Upstream MCP server command (stdio mode)`}</code>
+          </pre>
+        </section>
+
+        <hr />
+
+        {/* Architecture */}
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <pre>
+            <code>{`Agent ──stdio/TCP──► kvlar-proxy ──stdio/TCP──► MCP Tool Server
+                         │
+                    kvlar-core (policy evaluation)
+                         │
+                    kvlar-audit (structured logging)`}</code>
+          </pre>
+
+          <h3>Crates</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Crate</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>kvlar-core</code>
+                </td>
+                <td>
+                  Policy engine — pure logic, no I/O, fully deterministic
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar-proxy</code>
+                </td>
+                <td>
+                  MCP security proxy — intercepts and evaluates tool calls
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar-audit</code>
+                </td>
+                <td>Structured audit logging — JSONL and human output</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar-cli</code>
+                </td>
+                <td>CLI tool — 9 commands for policy management and proxy</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Design principles</h3>
+          <ul>
+            <li>
+              <strong>Fail-closed</strong> — deny if no rule matches (ADR-001)
+            </li>
+            <li>
+              <strong>YAML policies</strong> — human-readable,
+              version-controllable (ADR-002)
+            </li>
+            <li>
+              <strong>Pure core</strong> — kvlar-core has zero I/O, fully
+              deterministic (ADR-003)
+            </li>
+            <li>
+              <strong>Stdio MITM</strong> — proxy spawns upstream server as
+              child process (ADR-004)
+            </li>
+          </ul>
+        </section>
+
+        <hr />
+
+        {/* MCP Compatibility */}
+        <section id="mcp-compatibility">
+          <h2>MCP Compatibility</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Spec version</td>
+                <td>2024-11-05</td>
+              </tr>
+              <tr>
+                <td>Transport</td>
+                <td>stdio (primary), TCP</td>
+              </tr>
+              <tr>
+                <td>Protocol</td>
+                <td>JSON-RPC 2.0 over newline-delimited JSON</td>
+              </tr>
+              <tr>
+                <td>Tested with</td>
+                <td>
+                  Claude Desktop, Cursor, server-filesystem, server-postgres,
+                  server-github, server-slack
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </article>
+    </div>
+  );
+}
