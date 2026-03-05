@@ -10,6 +10,12 @@ export function Header() {
         </Link>
         <div className="flex items-center gap-8">
           <Link
+            href="/shield"
+            className="font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
+          >
+            Shield
+          </Link>
+          <Link
             href="/docs"
             className="font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
           >
