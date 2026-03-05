@@ -128,7 +128,7 @@ export default function Home() {
       <section className="border-y border-border bg-surface/30">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-border px-0 sm:grid-cols-4">
           {[
-            ["117+", "tests passing"],
+            ["128+", "tests passing"],
             ["8", "server policies"],
             ["0", "I/O deps in core"],
             ["<1ms", "policy evaluation"],

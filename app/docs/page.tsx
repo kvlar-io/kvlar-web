@@ -14,6 +14,8 @@ function SideNav() {
     { id: "approval-webhooks", label: "Approval Webhooks" },
     { id: "health-checks", label: "Health Checks" },
     { id: "python-sdk", label: "Python SDK" },
+    { id: "typescript-sdk", label: "TypeScript SDK" },
+    { id: "audit-export", label: "Audit Export" },
     { id: "cli-reference", label: "CLI Reference" },
     { id: "architecture", label: "Architecture" },
     { id: "mcp-compatibility", label: "MCP Compatibility" },
@@ -531,6 +533,185 @@ print(f"All passed: {result.all_passed}")`}</code>
 
         <hr />
 
+        {/* TypeScript SDK */}
+        <section id="typescript-sdk">
+          <h2>TypeScript SDK</h2>
+          <p>
+            The TypeScript SDK wraps the <code>kvlar</code> CLI binary, providing
+            a type-safe interface for policy evaluation, validation, and testing.
+          </p>
+
+          <h3>Installation</h3>
+          <pre>
+            <code>{`npm install kvlar
+
+# Requires the kvlar CLI binary on PATH
+cargo install kvlar-cli`}</code>
+          </pre>
+
+          <h3>Evaluate an action</h3>
+          <pre>
+            <code>{`import { KvlarEngine } from "kvlar";
+
+const engine = new KvlarEngine("policy.yaml");
+
+const result = engine.evaluate({
+  tool: "query",
+  arguments: { sql: "DROP TABLE users" },
+});
+
+if (result.decision === "deny") {
+  console.log(\`Blocked: \${result.reason}\`);
+} else if (result.decision === "allow") {
+  console.log("Action allowed");
+} else if (result.decision === "require_approval") {
+  console.log("Needs human approval");
+}`}</code>
+          </pre>
+
+          <h3>Validate a policy</h3>
+          <pre>
+            <code>{`const engine = new KvlarEngine("policy.yaml");
+
+const valid = engine.validate();
+console.log(valid ? "Policy is valid" : "Policy has errors");`}</code>
+          </pre>
+
+          <h3>Run test suites</h3>
+          <pre>
+            <code>{`const result = engine.testPolicy("policy.test.yaml");
+console.log(\`\${result.total} tests, \${result.failures} failures\`);
+console.log(\`All passed: \${result.passed}\`);`}</code>
+          </pre>
+
+          <h3>Options</h3>
+          <pre>
+            <code>{`const engine = new KvlarEngine("policy.yaml", {
+  binary: "/usr/local/bin/kvlar",  // Custom binary path
+  timeout: 5000,                    // CLI timeout in ms
+});`}</code>
+          </pre>
+        </section>
+
+        <hr />
+
+        {/* Audit Export */}
+        <section id="audit-export">
+          <h2>Audit Export</h2>
+          <p>
+            Export audit logs from the Kvlar proxy in SIEM-compatible formats.
+            Supports JSONL, CEF (Common Event Format), and CSV with flexible
+            filtering by time range, outcome, resource, and agent.
+          </p>
+
+          <h3>Export to CEF (Splunk, ArcSight, QRadar)</h3>
+          <pre>
+            <code>{`# Export all events as CEF
+kvlar audit export -f audit.jsonl --format cef
+
+# Export denied events from the last 24 hours
+kvlar audit export -f audit.jsonl --format cef \\
+  --outcome denied \\
+  --since 2026-03-04T00:00:00Z
+
+# Export to file
+kvlar audit export -f audit.jsonl --format cef -o export.cef`}</code>
+          </pre>
+
+          <h3>Export to CSV</h3>
+          <pre>
+            <code>{`# Export all events as CSV
+kvlar audit export -f audit.jsonl --format csv -o audit.csv
+
+# Filter by resource and agent
+kvlar audit export -f audit.jsonl --format csv \\
+  --resource bash --agent agent-1`}</code>
+          </pre>
+
+          <h3>Audit statistics</h3>
+          <pre>
+            <code>{`kvlar audit stats -f audit.jsonl
+
+# Output:
+# Audit Log Summary
+# ─────────────────
+# Events:   1,247
+# Period:   2026-03-01 09:15 → 2026-03-04 17:42
+#
+# Outcomes:
+#   Allowed:          892
+#   Denied:           301
+#   Pending Approval: 54
+#
+# Top Resources:
+#   read_file            412
+#   bash                 301
+#   query                198`}</code>
+          </pre>
+
+          <h3>Supported formats</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Format</th>
+                <th>Flag</th>
+                <th>Use case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>JSONL</td>
+                <td><code>--format jsonl</code></td>
+                <td>Splunk, Datadog, Elastic, custom pipelines</td>
+              </tr>
+              <tr>
+                <td>CEF</td>
+                <td><code>--format cef</code></td>
+                <td>ArcSight, QRadar, Splunk Enterprise Security</td>
+              </tr>
+              <tr>
+                <td>CSV</td>
+                <td><code>--format csv</code></td>
+                <td>Spreadsheets, data analysis, reporting</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Filter options</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Flag</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>--since</code></td>
+                <td>Events after this time (RFC 3339)</td>
+              </tr>
+              <tr>
+                <td><code>--until</code></td>
+                <td>Events before this time (RFC 3339)</td>
+              </tr>
+              <tr>
+                <td><code>--outcome</code></td>
+                <td>Filter by outcome: allowed, denied, pending_approval</td>
+              </tr>
+              <tr>
+                <td><code>--resource</code></td>
+                <td>Filter by resource (substring match)</td>
+              </tr>
+              <tr>
+                <td><code>--agent</code></td>
+                <td>Filter by agent ID (substring match)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <hr />
+
         {/* CLI Reference */}
         <section id="cli-reference">
           <h2>CLI Reference</h2>
@@ -597,6 +778,18 @@ print(f"All passed: {result.all_passed}")`}</code>
                   <code>kvlar proxy</code>
                 </td>
                 <td>Start the MCP security proxy (stdio or TCP)</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar audit export</code>
+                </td>
+                <td>Export audit logs (JSONL, CEF, CSV) with filtering</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>kvlar audit stats</code>
+                </td>
+                <td>Show audit log summary statistics</td>
               </tr>
             </tbody>
           </table>
