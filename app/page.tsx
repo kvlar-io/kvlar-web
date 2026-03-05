@@ -128,9 +128,9 @@ export default function Home() {
       <section className="border-y border-border bg-surface/30">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-border px-0 sm:grid-cols-4">
           {[
-            ["196", "tests passing"],
+            ["117+", "tests passing"],
             ["8", "server policies"],
-            ["0", "dependencies with I/O in core"],
+            ["Python", "SDK available"],
             ["<1ms", "policy evaluation"],
           ].map(([value, label]) => (
             <div key={label} className="px-8 py-6 text-center">
@@ -226,7 +226,7 @@ export default function Home() {
               {
                 num: "03",
                 title: "Enforce",
-                desc: "Allow, deny, or require human approval. Denied actions return structured errors the LLM can understand and relay to the user.",
+                desc: "Allow, deny, or require human approval via webhooks. Denied actions return structured errors. Health checks and graceful shutdown built in.",
               },
             ].map((step) => (
               <div key={step.num} className="bg-background p-8">

@@ -102,11 +102,13 @@ Kvlar is written in Rust for performance and safety — appropriate for security
 
 ## What's next
 
-Kvlar is at v0.1.0. Here's what we're working on:
+Kvlar is at v0.3.0. Recent additions:
 
-- **Policy hot-reload** — update policies without restarting the proxy
-- **Python and TypeScript SDKs** — for non-Rust environments
-- **Human approval webhooks** — integrate with Slack, email, or custom UIs
+- ~~**Policy hot-reload**~~ — **shipped in v0.2.0!** Update policies without restarting the proxy
+- ~~**Python SDK**~~ — **shipped in v0.3.0!** Wrap the Kvlar CLI from Python applications
+- ~~**Approval webhooks**~~ — **shipped in v0.3.0!** Route `require_approval` decisions to external systems
+- ~~**Health checks**~~ — **shipped in v0.3.0!** `GET /health` endpoint with runtime stats
+- **TypeScript SDK** — for Node.js environments
 - **SHIELD** — our commercial enterprise product with managed policy enforcement
 
 ## Get involved

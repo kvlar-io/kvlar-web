@@ -11,6 +11,9 @@ function SideNav() {
     { id: "getting-started", label: "Getting Started" },
     { id: "policy-reference", label: "Policy Reference" },
     { id: "server-policies", label: "Server Policies" },
+    { id: "approval-webhooks", label: "Approval Webhooks" },
+    { id: "health-checks", label: "Health Checks" },
+    { id: "python-sdk", label: "Python SDK" },
     { id: "cli-reference", label: "CLI Reference" },
     { id: "architecture", label: "Architecture" },
     { id: "mcp-compatibility", label: "MCP Compatibility" },
@@ -351,6 +354,183 @@ rules:
 
         <hr />
 
+        {/* Approval Webhooks */}
+        <section id="approval-webhooks">
+          <h2>Approval Webhooks</h2>
+          <p>
+            When a policy rule uses <code>require_approval</code>, the proxy can
+            route the decision to an external system via HTTP webhooks. This enables
+            human-in-the-loop workflows with Slack, email, or custom approval UIs.
+          </p>
+
+          <h3>How it works</h3>
+          <p>
+            When a tool call matches a <code>require_approval</code> rule, the proxy
+            sends a POST request to your webhook URL with the approval request:
+          </p>
+          <pre>
+            <code>{`POST https://approvals.internal/kvlar
+Content-Type: application/json
+
+{
+  "tool_name": "query",
+  "arguments": {"sql": "DELETE FROM users WHERE id = 5"},
+  "matched_rule": "approve-data-modification",
+  "request_id": "req_abc123",
+  "timestamp": "2026-03-05T10:30:00Z"
+}`}</code>
+          </pre>
+
+          <h3>Webhook response</h3>
+          <p>Your webhook responds with an approval decision:</p>
+          <pre>
+            <code>{`// Approved
+{"decision": "approved"}
+
+// Denied (with optional reason)
+{"decision": "denied", "reason": "Not allowed during peak hours"}`}</code>
+          </pre>
+
+          <h3>Configuring the webhook</h3>
+          <p>
+            The webhook backend is configured programmatically via the Rust API.
+            CLI integration is coming in a future release.
+          </p>
+          <pre>
+            <code>{`use kvlar_proxy::WebhookApprovalBackend;
+use std::time::Duration;
+
+let backend = WebhookApprovalBackend::new(
+    "https://approvals.internal/kvlar",
+    Duration::from_secs(300), // 5 min timeout for human review
+);`}</code>
+          </pre>
+
+          <h3>Designing approval rules</h3>
+          <p>
+            Reserve <code>require_approval</code> for actions that have real
+            consequences but aren&apos;t categorically dangerous — data mutations,
+            sending messages, modifying configuration. Actions that are always
+            dangerous should be <code>deny</code>. Actions that are always safe
+            should be <code>allow</code>.
+          </p>
+        </section>
+
+        <hr />
+
+        {/* Health Checks */}
+        <section id="health-checks">
+          <h2>Health Checks</h2>
+          <p>
+            The proxy includes a built-in HTTP health endpoint for liveness probes
+            (Docker, Kubernetes, load balancers).
+          </p>
+
+          <h3>Enable the health endpoint</h3>
+          <pre>
+            <code>{`# CLI flag
+kvlar proxy --stdio --policy policy.yaml --health 127.0.0.1:9101 -- npx server-name
+
+# Or in proxy config YAML
+health_addr: "127.0.0.1:9101"`}</code>
+          </pre>
+
+          <h3>Response format</h3>
+          <pre>
+            <code>{`GET /health HTTP/1.1
+
+{
+  "status": "ok",
+  "uptime_secs": 3600,
+  "policy_loaded": true,
+  "rules_count": 14,
+  "requests_evaluated": 1247,
+  "requests_allowed": 1189,
+  "requests_denied": 42,
+  "requests_approval": 16,
+  "version": "0.3.0"
+}`}</code>
+          </pre>
+
+          <h3>Docker health check</h3>
+          <pre>
+            <code>{`HEALTHCHECK --interval=30s --timeout=3s \\
+  CMD curl -f http://localhost:9101/health || exit 1`}</code>
+          </pre>
+
+          <h3>Kubernetes liveness probe</h3>
+          <pre>
+            <code>{`livenessProbe:
+  httpGet:
+    path: /health
+    port: 9101
+  initialDelaySeconds: 5
+  periodSeconds: 30`}</code>
+          </pre>
+        </section>
+
+        <hr />
+
+        {/* Python SDK */}
+        <section id="python-sdk">
+          <h2>Python SDK</h2>
+          <p>
+            The Python SDK wraps the <code>kvlar</code> CLI binary, providing
+            a native Python interface for policy evaluation, validation, and
+            testing.
+          </p>
+
+          <h3>Installation</h3>
+          <pre>
+            <code>{`pip install kvlar
+
+# Requires the kvlar CLI binary on PATH
+cargo install kvlar-cli`}</code>
+          </pre>
+
+          <h3>Evaluate an action</h3>
+          <pre>
+            <code>{`from kvlar import KvlarEngine, Decision
+
+engine = KvlarEngine()
+
+result = engine.evaluate(
+    policy="policy.yaml",
+    resource="query",
+    parameters={"sql": "DROP TABLE users"}
+)
+
+if result.decision == Decision.DENY:
+    print(f"Blocked: {result.reason}")
+elif result.decision == Decision.ALLOW:
+    print("Action allowed")
+elif result.decision == Decision.REQUIRE_APPROVAL:
+    print("Needs human approval")`}</code>
+          </pre>
+
+          <h3>Validate a policy</h3>
+          <pre>
+            <code>{`from kvlar import KvlarEngine, KvlarError
+
+engine = KvlarEngine()
+
+try:
+    engine.validate("policy.yaml")
+    print("Policy is valid")
+except KvlarError as e:
+    print(f"Invalid: {e}")`}</code>
+          </pre>
+
+          <h3>Run test suites</h3>
+          <pre>
+            <code>{`result = engine.test_policy("tests.yaml")
+print(f"{result.passed}/{result.total} tests passed")
+print(f"All passed: {result.all_passed}")`}</code>
+          </pre>
+        </section>
+
+        <hr />
+
         {/* CLI Reference */}
         <section id="cli-reference">
           <h2>CLI Reference</h2>
@@ -457,14 +637,35 @@ Options:
 
           <h3>kvlar proxy</h3>
           <pre>
-            <code>{`kvlar proxy [--policy <file>] [--stdio] [--port <n>] -- <upstream-command> [args...]
+            <code>{`kvlar proxy [--policy <file>] [--stdio] [--watch] [--port <n>] [--health <addr>] -- <upstream-command> [args...]
 
 Options:
   --policy    Policy file (default: ~/.kvlar/policy.yaml)
   --stdio     Stdio transport mode (for MCP clients)
+  --watch     Watch policy files and reload on change
   --port      TCP port (default: 3000)
+  --health    Health check endpoint (e.g., 127.0.0.1:9101)
   --          Upstream MCP server command (stdio mode)`}</code>
           </pre>
+
+          <h3>Policy hot-reload</h3>
+          <p>
+            Use <code>--watch</code> to automatically reload policies when the
+            YAML file changes. No proxy restart needed.
+          </p>
+          <pre>
+            <code>{`# Start proxy with hot-reload
+kvlar proxy --stdio --policy policy.yaml --watch -- npx server-name
+
+# Edit policy.yaml in your editor — changes apply instantly
+# If the new policy has errors, the old policy stays active`}</code>
+          </pre>
+          <p>
+            Hot-reload uses filesystem watching with debouncing. All reload
+            messages go to stderr, so they&apos;re safe in stdio mode. You can
+            also enable it via <code>hot_reload: true</code> in a proxy config
+            file.
+          </p>
         </section>
 
         <hr />
