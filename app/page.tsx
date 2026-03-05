@@ -130,7 +130,7 @@ export default function Home() {
           {[
             ["117+", "tests passing"],
             ["8", "server policies"],
-            ["Python", "SDK available"],
+            ["0", "I/O deps in core"],
             ["<1ms", "policy evaluation"],
           ].map(([value, label]) => (
             <div key={label} className="px-8 py-6 text-center">
