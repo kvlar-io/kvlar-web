@@ -10,6 +10,7 @@ export function Footer() {
         <div className="flex items-center gap-8">
           {[
             { href: "/shield", label: "Shield" },
+            { href: "/radar", label: "Radar" },
             { href: "/docs", label: "Docs" },
             { href: "/blog", label: "Blog" },
             { href: "/privacy", label: "Privacy" },

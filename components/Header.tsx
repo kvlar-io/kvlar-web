@@ -16,6 +16,12 @@ export function Header() {
             Shield
           </Link>
           <Link
+            href="/radar"
+            className="font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
+          >
+            Radar
+          </Link>
+          <Link
             href="/docs"
             className="font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
           >
