@@ -33,7 +33,7 @@ const tiers = [
     period: "/mo",
     description: "For teams shipping agents with observability built in.",
     cta: "Get Started",
-    ctaHref: "mailto:sales@kvlar.io?subject=RADAR%20Pro",
+    ctaHref: "https://buy.stripe.com/test_fZucN63LoarXaKQ5hI4gg02",
     ctaStyle: "border border-border hover:border-text",
     highlight: false,
     features: [
@@ -52,7 +52,7 @@ const tiers = [
     period: "/mo",
     description: "For security teams that need detection, investigation, and SIEM integration.",
     cta: "Get Started",
-    ctaHref: "mailto:sales@kvlar.io?subject=RADAR%20Team",
+    ctaHref: "https://buy.stripe.com/test_3cIaEY0zc1VraKQ25w4gg03",
     ctaStyle: "bg-accent text-background hover:bg-text",
     highlight: true,
     features: [
@@ -196,10 +196,12 @@ export default function RadarPage() {
           </p>
           <div className="flex flex-wrap gap-4">
             <a
-              href="mailto:sales@kvlar.io?subject=RADAR%20Demo"
+              href="https://radar-gamma-hazel.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="group inline-flex h-12 items-center gap-3 bg-accent px-6 font-mono text-sm font-medium text-background transition-all hover:bg-text"
             >
-              Request a demo
+              Try RADAR free
               <span className="transition-transform group-hover:translate-x-1">
                 &rarr;
               </span>
