@@ -33,7 +33,7 @@ const tiers = [
     period: "/mo",
     description: "For developers shipping agents in production.",
     cta: "Get Started",
-    ctaHref: "mailto:sales@kvlar.io?subject=SHIELD%20Pro",
+    ctaHref: "https://buy.stripe.com/test_8x2aEY5TwgQl1ag4dE4gg00",
     ctaStyle: "border border-border hover:border-text",
     highlight: false,
     features: [
@@ -51,7 +51,7 @@ const tiers = [
     period: "/mo",
     description: "For teams that need control, compliance, and visibility.",
     cta: "Get Started",
-    ctaHref: "mailto:sales@kvlar.io?subject=SHIELD%20Team",
+    ctaHref: "https://buy.stripe.com/test_14A3cw3Lo8jP1agfWm4gg01",
     ctaStyle: "bg-accent text-background hover:bg-text",
     highlight: true,
     features: [
@@ -313,10 +313,10 @@ export default function ShieldPage() {
           </p>
           <div className="flex flex-wrap gap-4">
             <a
-              href="mailto:sales@kvlar.io?subject=SHIELD%20Demo"
+              href="https://shield.kvlar.io"
               className="group inline-flex h-12 items-center gap-3 bg-accent px-6 font-mono text-sm font-medium text-background transition-all hover:bg-text"
             >
-              Request a demo
+              Try SHIELD free
               <span className="transition-transform group-hover:translate-x-1">
                 &rarr;
               </span>
