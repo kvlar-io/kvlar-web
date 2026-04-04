@@ -537,60 +537,182 @@ print(f"All passed: {result.all_passed}")`}</code>
         <section id="typescript-sdk">
           <h2>TypeScript SDK</h2>
           <p>
-            The TypeScript SDK wraps the <code>kvlar</code> CLI binary, providing
-            a type-safe interface for policy evaluation, validation, and testing.
+            The <code>kvlar</code> npm package provides a pure TypeScript runtime
+            security SDK for AI agents. It supports two modes:{" "}
+            <strong>local mode</strong> (YAML policy file, no server required)
+            and <strong>cloud mode</strong> (connects to{" "}
+            <a href="https://app.kvlar.io">SHIELD</a> for centralized policy
+            management and human escalation).
           </p>
 
           <h3>Installation</h3>
           <pre>
-            <code>{`npm install kvlar
-
-# Requires the kvlar CLI binary on PATH
-cargo install kvlar-cli`}</code>
+            <code>{`npm install kvlar`}</code>
           </pre>
 
-          <h3>Evaluate an action</h3>
+          <h3>Local mode — YAML policy file</h3>
+          <p>Evaluate actions against a local policy file. No API key required.</p>
           <pre>
-            <code>{`import { KvlarEngine } from "kvlar";
+            <code>{`import { Kvlar, KvlarDeniedError } from "kvlar";
 
-const engine = new KvlarEngine("policy.yaml");
+const kvlar = new Kvlar({ policy: "./policy.yaml" });
 
-const result = engine.evaluate({
-  tool: "query",
-  arguments: { sql: "DROP TABLE users" },
+const result = await kvlar.evaluate({
+  type: "tool_call",
+  resource: "bash",
+  parameters: { command: "ls -la" },
 });
 
-if (result.decision === "deny") {
-  console.log(\`Blocked: \${result.reason}\`);
-} else if (result.decision === "allow") {
-  console.log("Action allowed");
-} else if (result.decision === "require_approval") {
-  console.log("Needs human approval");
+if (result.outcome === "deny") {
+  console.log("Blocked:", result.reason);
+}
+
+// Throw automatically on deny
+try {
+  await kvlar.enforceOrThrow({ type: "tool_call", resource: "bash" });
+} catch (err) {
+  if (err instanceof KvlarDeniedError) {
+    console.error("Action denied:", err.message);
+  }
 }`}</code>
           </pre>
 
-          <h3>Validate a policy</h3>
+          <h3>Cloud mode — SHIELD integration</h3>
+          <p>
+            Connect to SHIELD for centralized policy management, audit logs,
+            and human-in-the-loop escalation.
+          </p>
           <pre>
-            <code>{`const engine = new KvlarEngine("policy.yaml");
+            <code>{`import { Kvlar, KvlarDeniedError, KvlarEscalationError } from "kvlar";
 
-const valid = engine.validate();
-console.log(valid ? "Policy is valid" : "Policy has errors");`}</code>
+const kvlar = new Kvlar({
+  apiKey: "kvlar_sk_...",      // from app.kvlar.io/settings/api-keys
+  agentId: "your-agent-id",    // UUID from SHIELD agent registry
+  defaultOutcome: "deny",       // fail-closed if SHIELD is unreachable
+  escalationTimeoutMs: 300_000, // wait up to 5 min for human approval
+});
+
+try {
+  const result = await kvlar.enforceOrThrow({
+    type: "tool_call",
+    resource: "send_email",
+    parameters: { to: "cto@company.com" },
+  });
+  console.log("Allowed, escalation id:", result.escalationId);
+} catch (err) {
+  if (err instanceof KvlarDeniedError) {
+    console.log("Denied:", err.message);
+  } else if (err instanceof KvlarEscalationError) {
+    console.log("Escalation timed out");
+  }
+}`}</code>
           </pre>
 
-          <h3>Run test suites</h3>
+          <h3>Policy format (local mode)</h3>
           <pre>
-            <code>{`const result = engine.testPolicy("policy.test.yaml");
-console.log(\`\${result.total} tests, \${result.failures} failures\`);
-console.log(\`All passed: \${result.passed}\`);`}</code>
+            <code>{`name: my-policy
+version: "1.0"
+default_outcome: deny
+
+rules:
+  - id: deny-shell
+    effect: deny
+    tools: ["bash", "shell"]
+    reason: "Shell access blocked"
+
+  - id: escalate-external
+    effect: require_approval
+    tools: ["send_email", "http_request"]
+    conditions:
+      - field: parameters.url
+        operator: not_in_domain
+        value: "company.internal"
+
+  - id: allow-reads
+    effect: allow
+    tools: ["read_file", "search"]`}</code>
           </pre>
 
-          <h3>Options</h3>
+          <h3>Condition operators</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Operator</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>eq</code></td><td>Exact equality</td></tr>
+              <tr><td><code>neq</code></td><td>Not equal</td></tr>
+              <tr><td><code>contains</code></td><td>String contains substring</td></tr>
+              <tr><td><code>starts_with</code></td><td>String starts with prefix</td></tr>
+              <tr><td><code>ends_with</code></td><td>String ends with suffix</td></tr>
+              <tr><td><code>matches</code></td><td>Regex match</td></tr>
+              <tr><td><code>in</code></td><td>Value in list</td></tr>
+              <tr><td><code>not_in</code></td><td>Value not in list</td></tr>
+              <tr><td><code>in_domain</code></td><td>URL hostname matches domain</td></tr>
+              <tr><td><code>not_in_domain</code></td><td>URL hostname does not match domain</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Anthropic SDK integration</h3>
           <pre>
-            <code>{`const engine = new KvlarEngine("policy.yaml", {
-  binary: "/usr/local/bin/kvlar",  // Custom binary path
-  timeout: 5000,                    // CLI timeout in ms
-});`}</code>
+            <code>{`import Anthropic from "@anthropic-ai/sdk";
+import { Kvlar, AnthropicInterceptor } from "kvlar";
+
+const kvlar = new Kvlar({ policy: "./policy.yaml" });
+const interceptor = new AnthropicInterceptor(kvlar);
+const wrapped = interceptor.wrap(new Anthropic() as any);
+
+// tool_use blocks are evaluated before returning
+const response = await wrapped.messages.create({ ... });
+const toolResults = (response as any)._kvlarToolResults;`}</code>
           </pre>
+
+          <h3>OpenAI SDK integration</h3>
+          <pre>
+            <code>{`import OpenAI from "openai";
+import { Kvlar, OpenAIInterceptor } from "kvlar";
+
+const kvlar = new Kvlar({ policy: "./policy.yaml" });
+const interceptor = new OpenAIInterceptor(kvlar);
+const wrapped = interceptor.wrap(new OpenAI() as any);
+
+const response = await wrapped.chat.completions.create({ ... });
+const toolResults = (response as any)._kvlarToolResults;`}</code>
+          </pre>
+
+          <h3>API reference</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Returns</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>kvlar.evaluate(action)</code></td>
+                <td><code>{"Promise<{ outcome, ruleId?, reason?, escalationId? }>"}</code></td>
+              </tr>
+              <tr>
+                <td><code>kvlar.enforceOrThrow(action)</code></td>
+                <td>Same, but throws <code>KvlarDeniedError</code> on deny</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p>
+            Full source and examples on{" "}
+            <a
+              href="https://github.com/hextrot/kvlar-sdk"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            .
+          </p>
         </section>
 
         <hr />
