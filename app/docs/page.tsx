@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -36,6 +37,17 @@ function SideNav() {
             {s.label}
           </a>
         ))}
+        <div className="mt-6 border-t border-border pt-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+            SDK Reference
+          </p>
+          <Link
+            href="/docs/sdk"
+            className="block py-1 text-sm text-accent transition-colors hover:text-text"
+          >
+            TypeScript SDK →
+          </Link>
+        </div>
       </div>
     </nav>
   );
