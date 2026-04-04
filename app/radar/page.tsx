@@ -289,20 +289,38 @@ export default function RadarPage() {
               Bundle &amp; Save — SHIELD + RADAR
             </h3>
             <div className="grid gap-6 sm:grid-cols-3">
-              <div>
+              <div className="flex flex-col">
                 <p className="text-sm text-text-muted">Pro Bundle</p>
                 <p className="text-2xl font-bold font-mono">$89<span className="text-sm text-text-muted font-normal">/mo</span></p>
-                <p className="text-xs text-accent">Save $19/mo vs. separate plans</p>
+                <p className="text-xs text-accent mb-3">Save $19/mo vs. separate plans</p>
+                <a
+                  href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Pro%20Bundle"
+                  className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
+                >
+                  Get bundle
+                </a>
               </div>
-              <div>
+              <div className="flex flex-col">
                 <p className="text-sm text-text-muted">Team Bundle</p>
                 <p className="text-2xl font-bold font-mono">$399<span className="text-sm text-text-muted font-normal">/mo</span></p>
-                <p className="text-xs text-accent">Save $49/mo vs. separate plans</p>
+                <p className="text-xs text-accent mb-3">Save $49/mo vs. separate plans</p>
+                <a
+                  href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Team%20Bundle"
+                  className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
+                >
+                  Get bundle
+                </a>
               </div>
-              <div>
+              <div className="flex flex-col">
                 <p className="text-sm text-text-muted">Enterprise Bundle</p>
                 <p className="text-2xl font-bold font-mono">Custom</p>
-                <p className="text-xs text-text-muted">Volume discount for full platform</p>
+                <p className="text-xs text-text-muted mb-3">Volume discount for full platform</p>
+                <a
+                  href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Enterprise%20Bundle"
+                  className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
+                >
+                  Contact sales
+                </a>
               </div>
             </div>
           </div>
