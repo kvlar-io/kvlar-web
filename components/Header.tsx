@@ -22,6 +22,12 @@ export function Header() {
             Radar
           </Link>
           <Link
+            href="/pricing"
+            className="font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
+          >
+            Pricing
+          </Link>
+          <Link
             href="/docs"
             className="font-mono text-xs uppercase tracking-wider text-text-muted transition-colors hover:text-text"
           >

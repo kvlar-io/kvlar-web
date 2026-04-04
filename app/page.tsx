@@ -1,4 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Kvlar — AI Agent Firewall | Runtime Security for AI Agents",
+  description:
+    "Open-source AI Agent Firewall. Intercept and enforce security policies on every tool call before execution. Addresses OWASP LLM Top 10 LLM08: Excessive Agency.",
+};
 
 export default function Home() {
   return (
@@ -29,7 +36,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-4">
               <a
-                href="https://github.com/kvlar-io/kvlar"
+                href="https://github.com/hextrot/kvlar"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex h-12 items-center gap-3 bg-text px-6 font-mono text-sm font-medium text-background transition-all hover:bg-accent"
@@ -128,10 +135,10 @@ export default function Home() {
       <section className="border-y border-border bg-surface/30">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-border px-0 sm:grid-cols-4">
           {[
-            ["128+", "tests passing"],
-            ["8", "server policies"],
+            ["180+", "tests passing"],
+            ["10", "server policies"],
             ["0", "I/O deps in core"],
-            ["<1ms", "policy evaluation"],
+            ["v0.3.0", "current stable"],
           ].map(([value, label]) => (
             <div key={label} className="px-8 py-6 text-center">
               <div className="font-mono text-2xl font-bold text-accent">
@@ -368,6 +375,193 @@ export default function Home() {
         </div>
       </section>
 
+      {/* OWASP Excessive Agency — reference section */}
+      <section className="border-t border-border px-8 py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-16 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_2fr]">
+            <div>
+              <p className="mb-2 font-mono text-xs uppercase tracking-[0.3em] text-accent">
+                OWASP LLM Top 10
+              </p>
+              <h2 className="text-4xl font-bold tracking-tighter sm:text-5xl">
+                Excessive
+                <br />
+                Agency.
+              </h2>
+            </div>
+            <div className="flex items-end">
+              <p className="max-w-xl text-lg leading-relaxed text-text-muted">
+                <a
+                  href="https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent underline underline-offset-4 hover:text-text transition-colors"
+                >
+                  OWASP LLM08: Excessive Agency
+                </a>{" "}
+                is the top-ranked risk for AI agent deployments — when an AI
+                is granted more capabilities, permissions, or autonomy than
+                required to perform its task. Kvlar enforces least-privilege
+                at the tool-call layer so agents can only do exactly what
+                your policy allows.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-px bg-border sm:grid-cols-3">
+            {[
+              {
+                risk: "LLM08",
+                label: "Excessive Functionality",
+                detail:
+                  "Agents enabled with tools they don&apos;t need for their task. Kvlar&apos;s allowlist model means only explicitly permitted tools can execute.",
+              },
+              {
+                risk: "LLM08",
+                label: "Excessive Permissions",
+                detail:
+                  "Tools granted more access than required — e.g., read-write when read-only suffices. Kvlar denies by default; permissions must be explicitly granted.",
+              },
+              {
+                risk: "LLM08",
+                label: "Excessive Autonomy",
+                detail:
+                  "High-impact actions taken without human oversight. Kvlar&apos;s require_approval effect routes sensitive actions to a human before execution.",
+              },
+            ].map((item) => (
+              <div key={item.label} className="bg-background p-8">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-deny">
+                  {item.risk}
+                </span>
+                <h3 className="mt-3 text-lg font-semibold">{item.label}</h3>
+                <p
+                  className="mt-2 text-sm leading-relaxed text-text-muted"
+                  dangerouslySetInnerHTML={{ __html: item.detail }}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 border border-accent/20 bg-accent/5 p-6">
+            <p className="font-mono text-sm text-text-muted">
+              <span className="text-accent">→</span>{" "}
+              OWASP recommends implementing{" "}
+              <span className="text-text">
+                &ldquo;a limit on agent actions&rdquo;
+              </span>{" "}
+              and{" "}
+              <span className="text-text">
+                &ldquo;human-in-the-loop for high-impact actions.&rdquo;
+              </span>{" "}
+              Kvlar implements both as first-class primitives.{" "}
+              <a
+                href="https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent underline underline-offset-4 hover:text-text transition-colors"
+              >
+                Read the OWASP LLM Top 10 →
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Built for security teams — enterprise / CISO section */}
+      <section className="border-t border-border px-8 py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-16 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_2fr]">
+            <div>
+              <p className="mb-2 font-mono text-xs uppercase tracking-[0.3em] text-accent">
+                Enterprise security
+              </p>
+              <h2 className="text-4xl font-bold tracking-tighter sm:text-5xl">
+                Built for
+                <br />
+                security teams.
+              </h2>
+            </div>
+            <div className="flex items-end">
+              <p className="max-w-xl text-lg leading-relaxed text-text-muted">
+                CISOs and security engineers need more than agent guardrails —
+                they need auditable, policy-driven control with evidence for
+                compliance programs. Kvlar was designed for enterprise security
+                requirements from day one.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                standard: "SOC 2 Type II",
+                requirement: "Access control evidence",
+                how: "Every tool call decision logged with agent identity, timestamp, policy matched, and outcome. Immutable audit trail for auditors.",
+              },
+              {
+                standard: "EU AI Act",
+                requirement: "Human oversight obligation",
+                how: "High-risk AI systems must provide human override capability. Kvlar&apos;s require_approval effect is a native human-in-the-loop gate.",
+              },
+              {
+                standard: "ISO 27001",
+                requirement: "Least-privilege access",
+                how: "Policy-as-code enforces least-privilege at the tool layer. Deny-by-default means unmatched actions are blocked automatically.",
+              },
+              {
+                standard: "Internal policy",
+                requirement: "Policy-as-code governance",
+                how: "YAML policies in version control. Reviewable in PRs, testable in CI, diff-able across environments. Full change history.",
+              },
+            ].map((item) => (
+              <div key={item.standard} className="flex flex-col bg-background p-6">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+                  {item.standard}
+                </span>
+                <p className="mt-3 text-sm font-semibold text-text">
+                  {item.requirement}
+                </p>
+                <p
+                  className="mt-2 text-sm leading-relaxed text-text-muted"
+                  dangerouslySetInnerHTML={{ __html: item.how }}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+            {[
+              {
+                icon: "🔒",
+                title: "Immutable audit log",
+                desc: "Signed, append-only records of every evaluation decision. Proof of control for compliance audits.",
+              },
+              {
+                icon: "📋",
+                title: "Policy version control",
+                desc: "Policies live in Git. Review changes in PRs, roll back instantly, enforce different rules per environment.",
+              },
+              {
+                icon: "🚨",
+                title: "Real-time escalation",
+                desc: "High-risk actions pause and wait for CISO or security team approval before execution — not after.",
+              },
+            ].map((feature) => (
+              <div
+                key={feature.title}
+                className="border border-border bg-surface/30 p-6"
+              >
+                <span className="text-2xl">{feature.icon}</span>
+                <h3 className="mt-3 font-semibold">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                  {feature.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Quick start — full-width terminal */}
       <section className="border-t border-border px-8 py-28">
         <div className="mx-auto max-w-7xl">
@@ -449,7 +643,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-4">
               <a
-                href="https://github.com/kvlar-io/kvlar"
+                href="https://github.com/hextrot/kvlar"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex h-12 items-center gap-3 bg-accent px-6 font-mono text-sm font-medium text-background transition-all hover:bg-text"

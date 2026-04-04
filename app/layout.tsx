@@ -16,27 +16,27 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Kvlar — Bulletproof security for AI agents",
+    default: "Kvlar — AI Agent Firewall | Runtime Security for AI Agents",
     template: "%s | Kvlar",
   },
   description:
-    "Open-source policy engine and runtime security layer for AI agents. Evaluate every tool call against YAML-based security policies before execution.",
+    "Open-source AI Agent Firewall and policy engine. Evaluate every tool call against security rules before execution. Addresses OWASP LLM Top 10 Excessive Agency risk.",
   metadataBase: new URL("https://kvlar.io"),
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "https://kvlar.io",
     siteName: "Kvlar",
-    title: "Kvlar — Bulletproof security for AI agents",
+    title: "Kvlar — AI Agent Firewall | Runtime Security for AI Agents",
     description:
-      "Open-source policy engine and runtime security layer for AI agents. Evaluate every tool call against YAML-based security policies before execution.",
+      "Open-source AI Agent Firewall and policy engine. Evaluate every tool call against security rules before execution. Addresses OWASP LLM Top 10 Excessive Agency risk.",
     images: [{ url: "/og", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kvlar — Bulletproof security for AI agents",
+    title: "Kvlar — AI Agent Firewall | Runtime Security for AI Agents",
     description:
-      "Open-source policy engine and runtime security layer for AI agents.",
+      "Open-source AI Agent Firewall. Evaluate every tool call against security rules before execution.",
     site: "@kvlar_io",
     images: ["/og"],
   },

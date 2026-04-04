@@ -47,6 +47,29 @@ function SideNav() {
           >
             TypeScript SDK →
           </Link>
+          <Link
+            href="/docs/sdk/python"
+            className="block py-1 text-sm text-accent transition-colors hover:text-text"
+          >
+            Python SDK →
+          </Link>
+        </div>
+        <div className="mt-4 border-t border-border pt-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+            Guides
+          </p>
+          <Link
+            href="/docs/guides/claude-desktop"
+            className="block py-1 text-sm text-accent transition-colors hover:text-text"
+          >
+            Claude Desktop →
+          </Link>
+          <Link
+            href="/docs/guides/cursor"
+            className="block py-1 text-sm text-accent transition-colors hover:text-text"
+          >
+            Cursor →
+          </Link>
         </div>
       </div>
     </nav>
