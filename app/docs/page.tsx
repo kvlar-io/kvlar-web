@@ -70,6 +70,12 @@ function SideNav() {
           >
             Cursor →
           </Link>
+          <Link
+            href="/docs/integrations"
+            className="block py-1 text-sm text-accent transition-colors hover:text-text"
+          >
+            Integrations →
+          </Link>
         </div>
       </div>
     </nav>
@@ -92,7 +98,7 @@ export default function DocsPage() {
             action against YAML-based security policies before execution.
           </p>
 
-          <h3>Install</h3>
+          <h3>Install (Rust CLI)</h3>
           <pre>
             <code>{`# Install from crates.io
 cargo install kvlar-cli
@@ -101,6 +107,44 @@ cargo install kvlar-cli
 git clone https://github.com/kvlar-io/kvlar && cd kvlar
 cargo build --release
 # Binary at: target/release/kvlar`}</code>
+          </pre>
+
+          <h3>Install (TypeScript / Node.js SDK)</h3>
+          <p>
+            If you are building a Node.js agent or want to add policy enforcement
+            without the Rust CLI, use the <code>kvlar</code> npm package:
+          </p>
+          <pre>
+            <code>{`npm install kvlar
+# or
+pnpm add kvlar`}</code>
+          </pre>
+          <p>
+            TypeScript types are included. No separate <code>@types/kvlar</code>{" "}
+            package is needed. See the{" "}
+            <a href="/docs/sdk">TypeScript SDK reference</a> and{" "}
+            <a href="/docs/integrations">integration examples</a> for Anthropic
+            and OpenAI quickstarts.
+          </p>
+          <pre>
+            <code>{`import { Kvlar } from "kvlar";
+
+// Local mode — no API key required
+const kvlar = new Kvlar({ policy: "./policy.yaml" });
+
+const result = await kvlar.evaluate({
+  type: "tool_call",
+  resource: "bash",
+  parameters: { command: "ls -la" },
+});
+
+console.log(result.outcome); // "allow" | "deny" | "require_approval"
+
+// Cloud mode — connect to SHIELD
+const kvlarCloud = new Kvlar({
+  apiKey: process.env.KVLAR_API_KEY,
+  agentId: process.env.KVLAR_AGENT_ID,
+});`}</code>
           </pre>
 
           <h3>Initialize a policy</h3>

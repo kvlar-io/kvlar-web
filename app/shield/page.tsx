@@ -19,8 +19,8 @@ const tiers = [
     ctaStyle: "border border-border hover:border-text",
     highlight: false,
     features: [
-      { label: "Agents", value: "3" },
-      { label: "Actions / month", value: "10K" },
+      { label: "Agents", value: "1" },
+      { label: "Policy evaluations / mo", value: "10K" },
       { label: "Team members", value: "1" },
       { label: "Policies", value: "5" },
       { label: "Audit retention", value: "7 days" },
@@ -37,8 +37,8 @@ const tiers = [
     ctaStyle: "border border-border hover:border-text",
     highlight: false,
     features: [
-      { label: "Agents", value: "10" },
-      { label: "Actions / month", value: "100K" },
+      { label: "Agents", value: "5" },
+      { label: "Policy evaluations / mo", value: "500K" },
       { label: "Team members", value: "3" },
       { label: "Policies", value: "25" },
       { label: "Audit retention", value: "30 days" },
@@ -55,8 +55,8 @@ const tiers = [
     ctaStyle: "bg-accent text-background hover:bg-text",
     highlight: true,
     features: [
-      { label: "Agents", value: "50" },
-      { label: "Actions / month", value: "1M" },
+      { label: "Agents", value: "25" },
+      { label: "Policy evaluations / mo", value: "5M" },
       { label: "Team members", value: "10" },
       { label: "Policies", value: "Unlimited" },
       { label: "Audit retention", value: "90 days" },
@@ -77,7 +77,7 @@ const tiers = [
     highlight: false,
     features: [
       { label: "Agents", value: "Unlimited" },
-      { label: "Actions / month", value: "Unlimited" },
+      { label: "Policy evaluations / mo", value: "Unlimited" },
       { label: "Team members", value: "Unlimited" },
       { label: "Policies", value: "Unlimited" },
       { label: "Audit retention", value: "Custom" },
@@ -97,16 +97,16 @@ const comparisonFeatures = [
     features: [
       {
         name: "Agents",
-        community: "3",
-        pro: "10",
-        team: "50",
+        community: "1",
+        pro: "5",
+        team: "25",
         enterprise: "Unlimited",
       },
       {
-        name: "Actions / month",
+        name: "Policy evaluations / mo",
         community: "10K",
-        pro: "100K",
-        team: "1M",
+        pro: "500K",
+        team: "5M",
         enterprise: "Unlimited",
       },
       {
@@ -398,6 +398,51 @@ export default function ShieldPage() {
                 </a>
               </div>
             ))}
+          </div>
+
+          {/* Bundle pricing */}
+          <div className="mt-12 rounded-lg border border-accent/20 bg-accent/5 p-8">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent mb-2">
+              Bundle &amp; Save — SHIELD + RADAR
+            </h3>
+            <p className="text-sm text-text-muted mb-6">
+              Get both products at a discount. SHIELD enforces policies; RADAR observes everything.
+            </p>
+            <div className="grid gap-6 sm:grid-cols-3">
+              <div className="flex flex-col">
+                <p className="text-sm text-text-muted">Pro Bundle</p>
+                <p className="text-2xl font-bold font-mono">$79<span className="text-sm text-text-muted font-normal">/mo</span></p>
+                <p className="text-xs text-accent mb-3">Save $9/mo vs. separate plans</p>
+                <a
+                  href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Pro%20Bundle"
+                  className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
+                >
+                  Get bundle
+                </a>
+              </div>
+              <div className="flex flex-col">
+                <p className="text-sm text-text-muted">Team Bundle</p>
+                <p className="text-2xl font-bold font-mono">$299<span className="text-sm text-text-muted font-normal">/mo</span></p>
+                <p className="text-xs text-accent mb-3">Save $49/mo vs. separate plans</p>
+                <a
+                  href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Team%20Bundle"
+                  className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
+                >
+                  Get bundle
+                </a>
+              </div>
+              <div className="flex flex-col">
+                <p className="text-sm text-text-muted">Enterprise Bundle</p>
+                <p className="text-2xl font-bold font-mono">Custom</p>
+                <p className="text-xs text-text-muted mb-3">Volume discount for full platform</p>
+                <a
+                  href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Enterprise%20Bundle"
+                  className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
+                >
+                  Contact sales
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

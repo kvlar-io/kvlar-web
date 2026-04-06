@@ -19,7 +19,7 @@ const tiers = [
     ctaStyle: "border border-border hover:border-text",
     highlight: false,
     features: [
-      { label: "Agents", value: "3" },
+      { label: "Agents", value: "1" },
       { label: "Events / month", value: "10K" },
       { label: "Data retention", value: "7 days" },
       { label: "Dashboards", value: "Basic" },
@@ -29,7 +29,7 @@ const tiers = [
   },
   {
     name: "Pro",
-    price: "$59",
+    price: "$39",
     period: "/mo",
     description: "For teams shipping agents with observability built in.",
     cta: "Get Started",
@@ -37,9 +37,9 @@ const tiers = [
     ctaStyle: "border border-border hover:border-text",
     highlight: false,
     features: [
-      { label: "Agents", value: "10" },
-      { label: "Events / month", value: "100K" },
-      { label: "Data retention", value: "30 days" },
+      { label: "Agents", value: "5" },
+      { label: "Events / month", value: "500K" },
+      { label: "Data retention", value: "90 days" },
       { label: "Dashboards", value: "Full" },
       { label: "Anomaly detection", value: "Statistical" },
       { label: "Alerts", value: "Email + Slack" },
@@ -48,7 +48,7 @@ const tiers = [
   },
   {
     name: "Team",
-    price: "$249",
+    price: "$149",
     period: "/mo",
     description: "For security teams that need detection, investigation, and SIEM integration.",
     cta: "Get Started",
@@ -56,9 +56,9 @@ const tiers = [
     ctaStyle: "bg-accent text-background hover:bg-text",
     highlight: true,
     features: [
-      { label: "Agents", value: "50" },
-      { label: "Events / month", value: "1M" },
-      { label: "Data retention", value: "90 days" },
+      { label: "Agents", value: "25" },
+      { label: "Events / month", value: "5M" },
+      { label: "Data retention", value: "1 year" },
       { label: "Dashboards", value: "Custom" },
       { label: "Anomaly detection", value: "ML-based" },
       { label: "Alerts", value: "All channels" },
@@ -79,7 +79,7 @@ const tiers = [
     features: [
       { label: "Agents", value: "Unlimited" },
       { label: "Events / month", value: "Unlimited" },
-      { label: "Data retention", value: "1 year+" },
+      { label: "Data retention", value: "Unlimited" },
       { label: "Dashboards", value: "White-label" },
       { label: "Anomaly detection", value: "Custom models" },
       { label: "Alerts", value: "All + custom" },
@@ -96,9 +96,9 @@ const comparisonFeatures = [
   {
     category: "Usage",
     features: [
-      { name: "Agents", community: "3", pro: "10", team: "50", enterprise: "Unlimited" },
-      { name: "Events / month", community: "10K", pro: "100K", team: "1M", enterprise: "Unlimited" },
-      { name: "Data retention", community: "7 days", pro: "30 days", team: "90 days", enterprise: "1 year+" },
+      { name: "Agents", community: "1", pro: "5", team: "25", enterprise: "Unlimited" },
+      { name: "Events / month", community: "10K", pro: "500K", team: "5M", enterprise: "Unlimited" },
+      { name: "Data retention", community: "7 days", pro: "90 days", team: "1 year", enterprise: "Unlimited" },
     ],
   },
   {
@@ -285,14 +285,17 @@ export default function RadarPage() {
 
           {/* Bundle pricing */}
           <div className="mt-12 rounded-lg border border-accent/20 bg-accent/5 p-8">
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent mb-4">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent mb-2">
               Bundle &amp; Save — SHIELD + RADAR
             </h3>
+            <p className="text-sm text-text-muted mb-6">
+              Get both products at a discount. SHIELD enforces policies; RADAR observes everything.
+            </p>
             <div className="grid gap-6 sm:grid-cols-3">
               <div className="flex flex-col">
                 <p className="text-sm text-text-muted">Pro Bundle</p>
-                <p className="text-2xl font-bold font-mono">$89<span className="text-sm text-text-muted font-normal">/mo</span></p>
-                <p className="text-xs text-accent mb-3">Save $19/mo vs. separate plans</p>
+                <p className="text-2xl font-bold font-mono">$79<span className="text-sm text-text-muted font-normal">/mo</span></p>
+                <p className="text-xs text-accent mb-3">Save $9/mo vs. separate plans</p>
                 <a
                   href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Pro%20Bundle"
                   className="inline-flex h-8 items-center justify-center border border-border px-4 font-mono text-xs font-medium text-text transition-all hover:border-text"
@@ -302,7 +305,7 @@ export default function RadarPage() {
               </div>
               <div className="flex flex-col">
                 <p className="text-sm text-text-muted">Team Bundle</p>
-                <p className="text-2xl font-bold font-mono">$399<span className="text-sm text-text-muted font-normal">/mo</span></p>
+                <p className="text-2xl font-bold font-mono">$299<span className="text-sm text-text-muted font-normal">/mo</span></p>
                 <p className="text-xs text-accent mb-3">Save $49/mo vs. separate plans</p>
                 <a
                   href="mailto:sales@kvlar.io?subject=SHIELD%20%2B%20RADAR%20Team%20Bundle"
